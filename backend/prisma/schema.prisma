@@ -1,0 +1,61 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+// A URL do banco vem de DATABASE_URL (veja prisma.config.ts)
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String        @map("password_hash")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  categories   Category[]
+  transactions Transaction[]
+
+  @@map("users")
+}
+
+model Category {
+  id           String        @id @default(cuid())
+  title        String
+  description  String?
+  icon         String
+  color        String
+  userId       String        @map("user_id")
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  @@unique([userId, title])
+  @@index([userId])
+  @@map("categories")
+}
+
+model Transaction {
+  id            String    @id @default(cuid())
+  description   String
+  /// Valor em centavos, sempre positivo. O sentido vem de `type`.
+  amountInCents Int       @map("amount_in_cents")
+  /// "INCOME" (receita) ou "EXPENSE" (despesa)
+  type          String
+  date          DateTime
+  userId        String    @map("user_id")
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId    String?   @map("category_id")
+  category      Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@index([userId, date])
+  @@index([categoryId])
+  @@map("transactions")
+}

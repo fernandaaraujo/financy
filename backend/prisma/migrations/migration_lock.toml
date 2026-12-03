@@ -1,0 +1,2 @@
+# Please don't edit this file manually It should be added in your version-control framework (e.g., Git)
+provider = "sqlite"
